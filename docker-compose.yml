@@ -1,0 +1,107 @@
+# docker compose up -d   →  http://localhost:8080
+# First run: docker compose exec app php artisan migrate --seed --force
+name: docspace
+
+x-app: &app
+  build:
+    context: .
+    target: app
+  image: docspace-app
+  env_file: .env
+  environment:
+    DB_HOST: mysql
+    REDIS_HOST: redis
+    QUEUE_CONNECTION: redis
+    CACHE_STORE: redis
+    SESSION_DRIVER: database
+    MAIL_HOST: mailpit
+    MAIL_PORT: 1025
+    QPDF_BINARY: qpdf
+    GHOSTSCRIPT_BINARY: gs
+    TESSERACT_BINARY: tesseract
+    LIBREOFFICE_BINARY: soffice
+  volumes:
+    - storage:/var/www/html/storage
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  app:
+    <<: *app
+    environment:
+      DB_HOST: mysql
+      REDIS_HOST: redis
+      QUEUE_CONNECTION: redis
+      CACHE_STORE: redis
+      SESSION_DRIVER: database
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      RUN_MIGRATIONS: "true"
+
+  queue:
+    <<: *app
+    command: ["php", "artisan", "queue:work", "redis", "--queue=pdf,ai,ocr,mail,webhooks,default", "--sleep=1", "--tries=3", "--max-time=3600", "--memory=512"]
+
+  scheduler:
+    <<: *app
+    command: ["php", "artisan", "schedule:work"]
+
+  nginx:
+    build:
+      context: .
+      target: web
+    image: docspace-web
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-docspace}
+      MYSQL_USER: ${DB_USERNAME:-docspace}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootsecret}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${DB_ROOT_PASSWORD:-rootsecret}"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # Local email inbox for development: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+    profiles: ["dev"]
+
+  # Optional malware scanning: set MALWARE_SCANNER=clamav, CLAMAV_SOCKET=tcp://clamav:3310
+  clamav:
+    image: clamav/clamav:stable
+    profiles: ["clamav"]
+    restart: unless-stopped
+
+volumes:
+  storage:
+  mysql:
+  redis:

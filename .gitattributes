@@ -1,0 +1,14 @@
+* text=auto eol=lf
+
+*.blade.php diff=html
+*.css diff=css
+*.html diff=html
+*.md diff=markdown
+*.php diff=php
+
+*.sh text eol=lf
+docker/** text eol=lf
+
+*.png binary
+*.jpg binary
+*.pdf binary

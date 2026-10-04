@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'shared' => 'Shared.',
+    'revoked' => 'Access removed.',
+    'link_created' => 'Link created.',
+    'link_revoke_done' => 'Link revoked.',
+    'email_queued' => 'Email queued for delivery.',
+    'already_owner' => 'This person owns the document.',
+    'team_other_workspace' => 'The team belongs to another workspace.',
+    'link_revoked' => 'This link was revoked by its owner.',
+    'link_expired' => 'This link has expired.',
+    'link_exhausted' => 'This link has reached its access limit.',
+    'link_unavailable' => 'This document is no longer available.',
+    'wrong_password' => 'Incorrect password.',
+    'unlocked' => 'Unlocked.',
+    'password_required' => 'Enter the link password first.',
+    'role_viewer' => 'view',
+    'role_reviewer' => 'review and comment on',
+    'role_signer' => 'sign',
+    'role_editor' => 'edit',
+    'mail_subject' => ':name shared “:title” with you',
+    'mail_greeting' => 'Hello,',
+    'mail_line' => ':name invited you to :role “:title”.',
+    'mail_open' => 'Open document',
+    'mail_signup' => 'Create a free account to open it',
+    'mail_signup_hint' => 'Use this email address when you sign up and the document will be waiting for you.',
+];

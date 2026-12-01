@@ -121,7 +121,7 @@ return new class extends Migration
             $table->foreignUlid('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignUlid('updated_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
-            $table->index(['document_id', 'base_version_id', 'page_number']);
+            $table->index(['document_id', 'base_version_id', 'page_number'], 'doc_ann_idx');
         });
 
         Schema::create('document_user_states', function (Blueprint $table) {
